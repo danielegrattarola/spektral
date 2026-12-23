@@ -101,7 +101,7 @@ class TAGConv(MessagePassing):
 
         output = [x]
         for _ in range(self.K):
-            output.append(self.propagate(x, a, edge_weight=edge_weight))
+            output.append(self.propagate(output[-1], a, edge_weight=edge_weight))
         output = K.concatenate(output)
 
         return self.linear(output)
