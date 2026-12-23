@@ -226,3 +226,25 @@ def test_chebyshev_filter():
 
 def test_add_self_loops():
     _check_op(convolution.add_self_loops, adj)
+
+
+def test_chebyshev_polynomial_k0():
+    # k=0 is the identity alone: the result has k + 1 terms, as documented.
+    result = convolution.chebyshev_polynomial(adj, k=0)
+    assert len(result) == 1
+    assert np.allclose(result[0], np.eye(adj.shape[0], dtype=adj.dtype))
+    result_sp = convolution.chebyshev_polynomial(adj_sp, k=0)
+    assert len(result_sp) == 1
+    assert np.allclose(result_sp[0].toarray(), np.eye(adj.shape[0], dtype=adj.dtype))
+    with pytest.raises(ValueError):
+        convolution.chebyshev_polynomial(adj, k=-1)
+
+
+def test_rescale_laplacian_dense():
+    # The dense path must not use the removed scipy `eigvals` keyword.
+    laplacian = convolution.normalized_laplacian(adj)
+    scaled = convolution.rescale_laplacian(laplacian)
+    eigenvalues = np.linalg.eigvalsh(scaled)
+    assert eigenvalues.min() >= -1 - tol
+    assert eigenvalues.max() <= 1 + tol
+    assert len(convolution.chebyshev_filter(adj, k=0)) == 1
