@@ -100,7 +100,9 @@ def rescale_laplacian(L, lmax=None):
                 lmax = sp.linalg.eigsh(L, 1, which="LM", return_eigenvectors=False)[0]
             else:
                 n = L.shape[-1]
-                lmax = linalg.eigh(L, eigvals_only=True, eigvals=[n - 2, n - 1])[-1]
+                lmax = linalg.eigh(
+                    L, eigvals_only=True, subset_by_index=[max(0, n - 2), n - 1]
+                )[-1]
         except ArpackNoConvergence:
             lmax = 2
     if sp.issparse(L):
@@ -262,11 +264,15 @@ def chebyshev_polynomial(X, k):
     :return: a list of k + 1 arrays or sparse matrices with one element for each
     degree of the polynomial.
     """
+    if k < 0:
+        raise ValueError(f"k must be non-negative, got {k}")
     T_k = list()
     if sp.issparse(X):
         T_k.append(sp.eye(X.shape[0], dtype=X.dtype).tocsr())
     else:
         T_k.append(np.eye(X.shape[0], dtype=X.dtype))
+    if k == 0:
+        return T_k
     T_k.append(X)
 
     def chebyshev_recurrence(T_k_minus_one, T_k_minus_two, X):
