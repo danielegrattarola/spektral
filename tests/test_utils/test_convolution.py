@@ -94,6 +94,21 @@ def test_gcn_filter():
     _run_dense_op(convolution.gcn_filter, np.array([adj] * 3), symmetric=False)
 
 
+def test_gcn_filter_batch():
+    expected = convolution.gcn_filter(adj)
+
+    # Integer adjacency matrices must not truncate the output
+    out = convolution.gcn_filter(np.array([adj] * 3).astype(int))
+    assert np.allclose(out, expected, atol=tol)
+
+    # A list of matrices is not modified in place
+    for a in [adj, adj_sp]:
+        a_list = [a.copy(), a.copy()]
+        out = convolution.gcn_filter(a_list)
+        _check_results_equal(a_list, [a, a])
+        _check_results_equal(out, [expected, expected])
+
+
 @pytest.mark.parametrize(
     ("edges", "expected_t"),
     [

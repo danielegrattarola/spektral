@@ -120,13 +120,12 @@ def gcn_filter(A, symmetric=True):
     \(\D^{-\frac{1}{2}}\A\D^{-\frac{1}{2}}\) or as \(\D^{-1}\A\);
     :return: array or sparse matrix with rank 2 or 3, same as A;
     """
-    out = copy.deepcopy(A)
     if isinstance(A, list) or (isinstance(A, np.ndarray) and A.ndim == 3):
-        for i in range(len(A)):
-            out[i] = A[i]
-            out[i][np.diag_indices_from(out[i])] += 1
-            out[i] = normalized_adjacency(out[i], symmetric=symmetric)
+        out = [gcn_filter(a, symmetric=symmetric) for a in A]
+        if isinstance(A, np.ndarray):
+            out = np.array(out)
     else:
+        out = copy.deepcopy(A)
         if hasattr(out, "tocsr"):
             out = out.tocsr()
         with warnings.catch_warnings():
